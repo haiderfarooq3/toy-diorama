@@ -8,6 +8,10 @@ It's a free Claude Code skill. No paid APIs, no API keys, no stock footage, no A
 
 Demo: an 83 s Short about Wisdom, the albatross banded on Midway Atoll in 1956, made from `examples/wisdom`. The first 20 seconds are in [docs/demo.mp4](docs/demo.mp4).
 
+Demo Short: [He banded this bird in 1956. She outlived him](https://youtube.com/shorts/Wj041FJk2Sg) (public from December 10, 2026).
+
+Write-up: https://haiderfarooq.dev/blog/toy-diorama-crisp-3d-story-videos-in-code
+
 ## Why it looks crisp
 
 - Every frame is rendered at twice the output size and scaled down, so edges are smooth without blur.
