@@ -1,0 +1,1 @@
+{ "title": "The bird that kept coming home", "formats": ["9:16", "16:9"], "fps": 30, "musicDb": -12, "music": { "bpm": 100, "root": 62, "sections": [{ "at": "hook", "mood": "wonder" }, { "at": "place", "mood": "playful" }, { "at": "race", "mood": "tender" }, { "at": "egg", "mood": "bright" }] }, "captions": { "maxWords": 3, "maxChars": 18 } }

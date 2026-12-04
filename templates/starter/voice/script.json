@@ -1,0 +1,9 @@
+{
+ "lead": 0.35,
+ "tail": 1.4,
+ "lines": [
+  { "id": "a", "text": "This is a tiny island, built in code.", "after": 0.35 },
+  { "id": "b", "text": "Every winter, a ranger counts the birds.", "after": 0.35 },
+  { "id": "c", "text": "This year there were 120 nests.", "say": "This year there were a hundred and twenty nests.", "after": 0.3 }
+ ]
+}

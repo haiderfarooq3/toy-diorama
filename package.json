@@ -1,0 +1,1 @@
+{ "name": "toy-diorama", "private": true, "description": "toy-diorama: crisp toon-shaded 3D toy-world story videos, drawn in code", "type": "module", "dependencies": { "playwright": "1.58.0", "three": "0.171.0" } }

@@ -1,0 +1,115 @@
+{
+  "lead": 0.35,
+  "tail": 1.6,
+  "lines": [
+    {
+      "id": "hook",
+      "text": "In 1956, a scientist put a metal band on a seabird's leg.",
+      "say": "In nineteen fifty-six, a scientist put a metal band on a seabird's leg.",
+      "after": 0.3
+    },
+    {
+      "id": "hook2",
+      "text": "Almost 70 years later, she was still flying home.",
+      "say": "Almost seventy years later, she was still flying home.",
+      "after": 0.45
+    },
+    {
+      "id": "place",
+      "text": "Home is Midway Atoll, a few tiny islands in the middle of the Pacific.",
+      "after": 0.3
+    },
+    {
+      "id": "colony",
+      "text": "About 7 in 10 of the world's Laysan albatrosses nest there.",
+      "say": "About seven in ten of the world's Laysan albatrosses nest there.",
+      "after": 0.4
+    },
+    {
+      "id": "band",
+      "text": "On December 10th, Chandler Robbins banded one of them as she sat on her egg.",
+      "say": "On December tenth, Chandler Robbins banded one of them as she sat on her egg.",
+      "after": 0.45
+    },
+    {
+      "id": "back",
+      "text": "In 2002, Robbins came back and caught a bird wearing a worn old band.",
+      "say": "In two thousand two, Robbins came back and caught a bird wearing a worn old band.",
+      "after": 0.3
+    },
+    {
+      "id": "records",
+      "text": "He checked his records. He had banded her himself, 46 years before.",
+      "say": "He checked his records. He had banded her himself, forty-six years before.",
+      "after": 0.3
+    },
+    {
+      "id": "age",
+      "text": "She was over 50 years old.",
+      "say": "She was over fifty years old.",
+      "after": 0.45,
+      "speed": 1.0
+    },
+    {
+      "id": "name",
+      "text": "In 2006, a refuge biologist found her near some old barracks and named her Wisdom.",
+      "say": "In two thousand six, a refuge biologist found her near some old barracks and named her Wisdom.",
+      "after": 0.45
+    },
+    {
+      "id": "miles",
+      "text": "An albatross can fly 50,000 miles in a year.",
+      "say": "An albatross can fly fifty thousand miles in a year.",
+      "after": 0.3
+    },
+    {
+      "id": "total",
+      "text": "By one estimate, Wisdom has flown more than 3 million miles.",
+      "say": "By one estimate, Wisdom has flown more than three million miles.",
+      "after": 0.3
+    },
+    {
+      "id": "moon",
+      "text": "That's like going to the Moon and back six times.",
+      "after": 0.45,
+      "speed": 1.0
+    },
+    {
+      "id": "chicks",
+      "text": "She laid 50 to 60 eggs, and as many as 30 of her chicks flew off on their own.",
+      "say": "She laid fifty to sixty eggs, and as many as thirty of her chicks flew off on their own.",
+      "after": 0.45,
+      "speed": 1.0
+    },
+    {
+      "id": "race",
+      "text": "At 97, Robbins joked that he and Wisdom were racing to see who kept coming back.",
+      "say": "At ninety-seven, Robbins joked that he and Wisdom were racing to see who kept coming back.",
+      "after": 0.35
+    },
+    {
+      "id": "died",
+      "text": "He died in 2017, at 98.",
+      "say": "He died in twenty seventeen, at ninety-eight.",
+      "after": 0.6
+    },
+    {
+      "id": "egg",
+      "text": "In late 2024, at about 74, Wisdom laid another egg. It hatched.",
+      "say": "In late twenty twenty-four, at about seventy-four, Wisdom laid another egg. It hatched.",
+      "after": 0.35
+    },
+    {
+      "id": "again",
+      "text": "In November 2025, at about 75, she flew home to Midway again.",
+      "say": "In November twenty twenty-five, at about seventy-five, she flew home to Midway again.",
+      "after": 0.45
+    },
+    {
+      "id": "end",
+      "text": "Every November, people on Midway look for one band: Z333.",
+      "say": "Every November, people on Midway look for one band. Zee, three, three, three.",
+      "after": 0.3
+    }
+  ]
+}

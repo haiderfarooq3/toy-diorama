@@ -1,0 +1,11 @@
+node_modules/
+renders/
+frames-*/
+*.wav
+look*.png
+sheet*.png
+frame*.png
+cmp*.png
+.DS_Store
+pieces/
+
