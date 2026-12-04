@@ -46,7 +46,9 @@ Write `story.js` in the piece folder: `scenes.<line id> = (S) => { ... }`. Cut a
 ## 5. Render
 - `$TD render <piece> out.mp4 [--format 16:9]`: 1080x1920 (or 1920x1080), 30 fps, rendered at 2x and downsampled, H.264 CRF 15 slow preset with animation tuning, AAC 256k at -14 LUFS, plus `out.srt`. Deletes the frame cache.
 - `$TD render <piece> out-4k.mp4 --4k`: the 2160x3840 master (rendered at 1.5x). YouTube gives 4K uploads its better codec, so the Short stays crisp on phones. Check free memory first: the frames need about 1.5 GB of GPU memory and the encode about 1.5 GB of RAM (medium preset, short lookahead, 4 threads). On the test laptop the 83 s example took 3.5 minutes of frames plus a 6 minute encode.
-- You can't hear the mix. Say so and ask the user to listen once.
+- The mix ducks the score (music and effects) under the voice with a sidechain compressor, about 9 dB while someone speaks, so a cheer or a busy bar can't cover a word. Change it per piece with `"duck": { "threshold": 0.02, "ratio": 3, "attack": 15, "release": 400 }` (or `"duck": false`) in piece.json, next to `musicDb`.
+- After changing `musicDb`, `duck` or an effect's gain, `$TD remix <piece> in.mp4 out.mp4` swaps the audio of a finished MP4 without rendering the frames again (the video stream is copied). `--stems` keeps `renders/score.wav` for a closer look.
+- You can't hear the mix. Run whisper on the final MP4 instead. whisper.cpp listens in 30 second windows and can drop a line that crosses a window edge (a line at 28-31 s), even on the clean voice. Before you blame the mix, check that line on its own, or with 4 s of silence added in front. Then say what whisper heard and ask the user to listen once.
 
 ## 6. Deliver
 The MP4 and SRT paths, the sheet, the check numbers, the weakest shot, `facts.md` (claims and sources) for the description, and an honest line on what is simpler than a hand-made 3D film. Never post anywhere without the user's go-ahead.

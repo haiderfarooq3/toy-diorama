@@ -5,6 +5,7 @@
 //   node tools/render.mjs compare <piece> <ref.mp4> <ours t1,t2..> <ref t1,t2..> <out.png> [--format F] [--cols 4]
 //   node tools/render.mjs check   <piece> [--format F]
 //   node tools/render.mjs render  <piece> [out.mp4] [--format F] [--4k] [--ss 2] [--workers 3] [--crf 15] [--png] [--keep-frames]
+//   node tools/render.mjs remix   <piece> [in.mp4 out.mp4] [--stems]   rebuild the score + mix only; with in/out, copy the video and swap the audio
 // GPU: on Windows it asks Chromium for the high-performance GPU (a discrete card if there is one); --igpu keeps the default one.
 // Based on event-reel's renderer (MIT, Haider Farooq).
 import { createRequire } from 'node:module';
@@ -51,6 +52,23 @@ async function start() {
 }
 async function gpuName(page) { return page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }); if (!gl) return 'none'; const e = gl.getExtension('WEBGL_debug_renderer_info'); return String(e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); }); }
 const frameB64 = (page, t, type = 'image/jpeg', q = 0.97) => page.evaluate(([tt, ty, qq]) => { window.renderFrame(tt); return document.getElementById('c').toDataURL(ty, qq).split(',')[1]; }, [t, type, q]);
+// Voice-over mix. The score (music + effects) sits musicDb under the voice and a sidechain compressor keyed on the
+// voice ducks it about 9 dB further while someone speaks (the old 0.05 / 2.5 setting dipped about 3 dB, and a cheer
+// under a line could cover words), then the mix is normalised to -14 LUFS. Per piece: piece.json "duck": { ... } or false.
+const DUCK = { threshold: 0.02, ratio: 3, attack: 15, release: 400 };
+const duckFilter = () => { if (PIECE.duck === false) return null; const d = { ...DUCK, ...(PIECE.duck || {}) }; return `sidechaincompress=threshold=${d.threshold}:ratio=${d.ratio}:attack=${d.attack}:release=${d.release}`; };
+function mixAudio(score, voice, wav, dur) {
+  const hasV = fs.existsSync(voice), mus = PIECE.musicDb ?? -11, dk = duckFilter(), LN = 'loudnorm=I=-14:TP=-1.5:LRA=9';
+  let args;
+  if (hasV && score) args = ['-i', score, '-i', voice, '-filter_complex', `[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit=2[v][k];[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${mus}dB[s];` + (dk ? `[s][k]${dk}[d];` : '[k]anullsink;[s]anull[d];') + `[d][v]amix=inputs=2:normalize=0:duration=first,${LN}[o]`, '-map', '[o]'];
+  else if (hasV) args = ['-i', voice, '-af', `aresample=48000,aformat=channel_layouts=stereo,apad,${LN}`];
+  else if (score) args = ['-i', score, '-af', LN];
+  if (!args) return false;
+  const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args, '-ar', '48000', '-t', dur, wav], { stdio: 'inherit' });
+  if (r.status !== 0) { console.error('audio mix failed'); process.exit(1); }
+  return true;
+}
+const lufsOf = (file) => { const r = spawnSync('ffmpeg', ['-nostats', '-i', file, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], { encoding: 'utf8' }); const m = /I:\s+(-?[\d.]+) LUFS/.exec(r.stderr || ''); return m ? m[1] : null; };
 const timesFor = (spec, meta) => { const frac = { shots: 0.6, early: 0.15, late: 0.88, mid: 0.5 }[spec]; return frac != null ? meta.shots.map((s) => +(s.t0 + (s.t1 - s.t0) * frac).toFixed(2)) : String(spec).split(',').map(Number); };
 
 if (cmd === 'still') {
@@ -159,12 +177,8 @@ if (cmd === 'still') {
   if (sb64) fs.writeFileSync(score, Buffer.from(sb64, 'base64'));
   const srt = await first.evaluate(() => window.captionsSrt());
   await E.done();
-  const dur = (N / meta.fps).toFixed(3), mus = PIECE.musicDb ?? -11;
-  let args;
-  if (fs.existsSync(voice) && sb64) args = ['-i', score, '-i', voice, '-filter_complex', `[1:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit=2[v][k];[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${mus}dB[s];[s][k]sidechaincompress=threshold=0.05:ratio=2.5:attack=30:release=400[d];[d][v]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=9[o]`, '-map', '[o]'];
-  else if (fs.existsSync(voice)) args = ['-i', voice, '-af', 'aresample=48000,aformat=channel_layouts=stereo,apad,loudnorm=I=-14:TP=-1.5:LRA=9'];
-  else if (sb64) args = ['-i', score, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9'];
-  if (args) { const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args, '-ar', '48000', '-t', dur, wav], { stdio: 'inherit' }); if (r.status !== 0) { console.error('audio mix failed'); process.exit(1); } }
+  const dur = (N / meta.fps).toFixed(3);
+  const args = mixAudio(sb64 ? score : null, voice, wav, dur);
   const final = path.join(RENDERS, `final-${tag}.mp4`);
   const crf = opt('crf', PIECE.crf ?? (K4 ? 16 : 15));
   // high-bitrate H.264: slow preset, animation tuning, light deblocking so outlines stay crisp, aq-mode 3 against banding
@@ -180,6 +194,28 @@ if (cmd === 'still') {
   const I = /I:\s+(-?[\d.]+) LUFS/.exec(lufs.stderr || '');
   console.log(`wrote ${final} (${(fs.statSync(final).size / 1e6).toFixed(1)} MB${I ? `, ${I[1]} LUFS` : ''}) + captions in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   if (outMp4) { fs.copyFileSync(final, outMp4); fs.copyFileSync(path.join(RENDERS, `captions-${tag}.srt`), outMp4.replace(/\.mp4$/i, '.srt')); console.log('->', outMp4); }
+} else if (cmd === 'remix') {
+  // rebuild the score and the mix without rendering frames (e.g. after changing musicDb, duck or an sfx gain);
+  // with in.mp4 + out.mp4 the video stream is copied as is and only the audio is replaced
+  const inMp4 = pos[2] ? path.resolve(pos[2]) : null, outMp4 = pos[3] ? path.resolve(pos[3]) : null;
+  if (inMp4 && !outMp4) { console.error('usage: remix <piece> [in.mp4 out.mp4] [--stems]'); process.exit(2); }
+  const RENDERS = path.join(PIECE_DIR, 'renders'); fs.mkdirSync(RENDERS, { recursive: true });
+  const E = await start();
+  const first = await open(E.srv, E.browser);
+  const meta = await first.evaluate(() => window.TIMELINE);
+  const sb64 = await first.evaluate(async () => await window.renderAudioWav());
+  await E.done();
+  const score = path.join(RENDERS, 'score.wav'), wav = path.join(RENDERS, 'audio.wav'), voice = path.join(PIECE_DIR, 'voice', 'voice.wav');
+  if (sb64) fs.writeFileSync(score, Buffer.from(sb64, 'base64'));
+  const dur = (meta.frames / meta.fps).toFixed(3);
+  if (!mixAudio(sb64 ? score : null, voice, wav, dur)) { console.error('nothing to mix (no voice and no score)'); process.exit(1); }
+  console.log(`wrote ${wav} (${lufsOf(wav)} LUFS)${flag('stems') ? ` + ${score}` : ''}`);
+  if (outMp4) {
+    const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', inMp4, '-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', outMp4], { stdio: 'inherit' });
+    if (r.status !== 0) { console.error('mux failed'); process.exit(1); }
+    console.log(`-> ${outMp4} (${(fs.statSync(outMp4).size / 1e6).toFixed(1)} MB, ${lufsOf(outMp4)} LUFS)`);
+  }
+  if (!flag('stems')) fs.rmSync(score, { force: true });
 } else {
-  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 8).join('\n'));
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 9).join('\n'));
 }

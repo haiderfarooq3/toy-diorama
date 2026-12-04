@@ -10,6 +10,8 @@
 //   toy-diorama check <piece> [--format F]               safe zones, overlaps, deterministic frames
 //   toy-diorama render <piece> [out.mp4] [--format F] [--4k] [--ss 2] [--workers 3] [--crf 15]
 //                                                        MP4 (H.264 high bitrate + AAC, -14 LUFS) + .srt, frame cache deleted
+//   toy-diorama remix <piece> [in.mp4 out.mp4] [--stems]   rebuild the score + mix only; with in/out, swap the audio
+//                                                        of a finished MP4 (video copied, no re-render)
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -76,7 +78,7 @@ switch (cmd) {
     if (node('voice.mjs', [piece])) process.exit(1);
     process.exit(node('align.mjs', [piece]));
   }
-  case 'still': case 'frame': case 'compare': case 'check': case 'render': case 'export':
+  case 'still': case 'frame': case 'compare': case 'check': case 'render': case 'export': case 'remix':
     process.exit(node('render.mjs', [cmd, ...rest]));
   default:
     console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));

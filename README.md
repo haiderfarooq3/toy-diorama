@@ -71,6 +71,7 @@ $TD check pieces/wisdom
 $TD render pieces/wisdom wisdom.mp4           # 9:16
 $TD render pieces/wisdom wisdom-wide.mp4 --format 16:9
 $TD render pieces/wisdom wisdom-4k.mp4 --4k   # 2160x3840 master
+$TD remix pieces/wisdom wisdom-4k.mp4 wisdom-4k-v2.mp4   # new mix only (after a musicDb or duck change), no re-render
 ```
 
 A scene is a few lines of JavaScript:
