@@ -91,7 +91,7 @@ See [SKILL.md](SKILL.md) for the whole kit, [references/breakdown.md](references
 
 ## Tested on
 
-- Windows 11 laptop with an Intel Iris Xe and a GeForce GTX 1650, Node 26. The renderer asks Chromium for the high-performance GPU, so it runs on the GTX 1650: about 60 ms a frame for 1080x1920 rendered at 2x with 3 workers, so the 83 s example renders in about 3 minutes including the encode. `--igpu` keeps Chromium on the integrated GPU (slower, still correct).
+- Windows 11 laptop with an Intel Iris Xe and a GeForce GTX 1650, Node 26. The renderer asks Chromium for the high-performance GPU, so it runs on the GTX 1650: about 60 ms a frame for 1080x1920 rendered at 2x with 3 workers, so the 83 s example renders in about 3 minutes including the encode. The 2160x3840 master takes about 3.5 minutes of frames and a 6 minute encode (about 1.5 GB of RAM). `--igpu` keeps Chromium on the integrated GPU (slower, still correct).
 - On Windows, if `python` doesn't have kokoro-onnx, point `KOKORO_PY` at one that does. Run the commands from PowerShell; Git Bash is not needed.
 - The outline pass needs WebGL2 float render targets. `doctor` tells you which GPU you got and whether it has them.
 - macOS and Linux should work the same way (Metal or Vulkan through ANGLE), but they have not been tested yet.

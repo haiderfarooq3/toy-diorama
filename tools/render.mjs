@@ -168,8 +168,9 @@ if (cmd === 'still') {
   const final = path.join(RENDERS, `final-${tag}.mp4`);
   const crf = opt('crf', PIECE.crf ?? (K4 ? 16 : 15));
   // high-bitrate H.264: slow preset, animation tuning, light deblocking so outlines stay crisp, aq-mode 3 against banding
+  // (4K: medium preset, short lookahead and 4 threads, which keeps x264 near 1.5 GB of RAM instead of 4 GB)
   const vargs = ['-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(meta.fps), '-i', path.join(FR, `f%05d.${ext}`), ...(args ? ['-i', wav, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '256k'] : []),
-    '-c:v', 'libx264', '-preset', opt('preset', 'slow'), '-tune', 'animation', '-crf', String(crf), '-x264-params', 'aq-mode=3:aq-strength=0.9:deblock=-1,-1', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    '-c:v', 'libx264', '-preset', opt('preset', K4 ? 'medium' : 'slow'), '-tune', 'animation', '-crf', String(crf), '-x264-params', `aq-mode=3:aq-strength=0.9:deblock=-1,-1${K4 ? ':rc-lookahead=20:threads=4' : ''}`, '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-r', String(meta.fps), '-frames:v', String(N), '-movflags', '+faststart', final];
   const r = spawnSync('ffmpeg', vargs, { stdio: 'inherit' });
   if (r.status !== 0) { console.error('ffmpeg encode failed'); process.exit(1); }
