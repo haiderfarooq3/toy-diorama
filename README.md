@@ -94,6 +94,19 @@ scenes.race = (S) => { // "At 97, Robbins joked that he and Wisdom were racing t
 
 See [SKILL.md](SKILL.md) for the whole kit, [references/breakdown.md](references/breakdown.md) for the look and the shot grammar, and [examples/wisdom/](examples/wisdom/) for a 23-shot story with its claim-by-claim fact sheet (`facts.md`, every line checked against a primary source and two more).
 
+## What-if mode
+
+![Three what-if Shorts: question, fact, twist](docs/whatif-strip.jpg)
+
+Funny 15-30 s fact Shorts in four lines: a "what if" question over a cute farm scene, a real fact told with a straight face on a 3D infographic in a studio, then a twist that takes the same logic one step too far and ends on the gag. "If a sheep never got a haircut, how big could it get?" leads to Chris, the runaway Merino who carried 41.1 kg of wool in 2015, and then the sheep floats off as a rain cloud.
+
+- Farm animals with their own actions: a sheep whose wool grows and lifts it off the ground, a hen that pecks and teaches in glasses, a pig that rolls in mud and relaxes in a spa towel.
+- Infographics in 3D: a cutaway egg or a wire box that fills layer by layer with label pills, a farm scale with a needle, a thermometer, an equals sign.
+- Comedy sound made in code: boing, rimshot, record scratch, chalk on a board, animal calls, rain, plus deadpan, silly and spa score moods.
+- The facts stay real and sourced (`facts.md`), the twists stay harmless.
+
+Start from `examples/whatif-sheep/` (`node bin/toy-diorama.mjs new pieces/my-what-if --from whatif-sheep`) and read `references/what-if.md` for the beats and rules.
+
 ## Tested on
 
 - Windows 11 laptop with an Intel Iris Xe and a GeForce GTX 1650, Node 26. The renderer asks Chromium for the high-performance GPU, so it runs on the GTX 1650: about 60 ms a frame for 1080x1920 rendered at 2x with 3 workers, so the 83 s example renders in about 3 minutes including the encode. The 2160x3840 master takes about 3.5 minutes of frames and a 6 minute encode (about 1.5 GB of RAM). `--igpu` keeps Chromium on the integrated GPU (slower, still correct).

@@ -3,6 +3,7 @@
 // S.prop(name, { at, face, scale, ... }) adds one to the scene; props.make(name, o) returns the group (e.g. to put in a hand).
 import * as THREE from 'three';
 import { RNG, shade, css, toon, glow, flat, geo, mesh, group, lines, textTex, canvasTex, blotchTex, DEG } from './core.js';
+import { FARM_MAKERS } from './farm.js';
 
 const T = (c, x = {}) => toon({ color: c, rim: 0.3, rimColor: '#fff4dc', ...x });
 const MAKERS = {
@@ -48,6 +49,7 @@ const MAKERS = {
   card(o) { const w = o.w ?? 1.2, h = o.h ?? 0.8, tex = textTex(`card|${o.text}|${o.bg}|${o.fg}|${w}|${h}`, (x, cw, ch) => { x.fillStyle = o.bg || '#fffaf0'; x.fillRect(0, 0, cw, ch); x.fillStyle = o.fg || '#33283a'; x.textAlign = 'center'; x.textBaseline = 'middle'; const L = String(o.text || '').split('\n'); let s = ch * 0.3 / Math.max(1, L.length * 0.7); x.font = `700 ${s}px TDRound`; while (L.some((l) => x.measureText(l).width > cw * 0.86) && s > 8) { s -= 2; x.font = `700 ${s}px TDRound`; } L.forEach((l, i) => x.fillText(l, cw / 2, ch / 2 + (i - (L.length - 1) / 2) * s * 1.15)); }, 512, Math.round(512 * h / w)); const g = new THREE.Group(); g.add(mesh(geo.rbox(w, h, 0.04, 0.02), toon({ color: '#ffffff', map: tex }))); return g; },
   frame(o) { const g = new THREE.Group(), w = o.w ?? 0.5, h = o.h ?? 0.4; g.add(mesh(geo.rbox(w, h, 0.04, 0.015), T(o.color || '#8a5a3a'))); g.add(mesh(geo.box(w * 0.82, h * 0.8, 0.045), T(o.inner || '#f4ecd8'), { cast: false })); return g; },
 };
+Object.assign(MAKERS, FARM_MAKERS); // haybale, bucket, coins, pedestal, scale, fleece, thermometer, sun, mudpool, chalkboard, chalk, equals, desk, tray, candle
 export function make(name, o = {}) { const f = MAKERS[name]; if (!f) { console.warn('prop: unknown', name); return new THREE.Group(); } const g = f(o); if (o.scale != null) g.scale.setScalar(o.scale); return g; }
 function prop(S, name, o = {}) {
   const g = make(name, o); if (o.at) g.position.set(...o.at); if (o.face != null) g.rotation.y = o.face * DEG; if (o.tilt) g.rotation.x = o.tilt * DEG; if (o.roll) g.rotation.z = o.roll * DEG;

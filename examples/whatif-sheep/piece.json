@@ -1,0 +1,1 @@
+{ "title": "What if a sheep never got a haircut?", "formats": ["9:16"], "fps": 30, "musicDb": -13, "music": { "bpm": 104, "root": 62, "sections": [{ "at": "hook", "mood": "playful" }, { "at": "fact", "mood": "deadpan" }, { "at": "twist", "mood": "deadpan" }] }, "captions": { "maxWords": 3, "maxChars": 16, "y": 0.74 } }

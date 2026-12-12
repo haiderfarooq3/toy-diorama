@@ -9,6 +9,8 @@ import { makeCrisp } from './kit/post.js';
 import * as world from './kit/world.js';
 import * as people from './kit/people.js';
 import * as birds from './kit/birds.js';
+import * as animals from './kit/animals.js';
+import * as farm from './kit/farm.js';
 import * as props from './kit/props.js';
 import { buildChunks, makeOverlay, srtFromVoice, norm } from './kit/overlay.js';
 import { renderScore } from './kit/audio.js';
@@ -39,7 +41,7 @@ if (!VOICE) {
 }
 const DURATION = PIECE.duration || VOICE.duration;
 const FRAMES = Math.ceil(DURATION * FPS);
-const TD = { THREE, scenes: {}, splits: [], core, world, people, birds, props, piece: PIECE, voice: VOICE, format: FORMAT, W, H, wide: WIDE, scale: OUT };
+const TD = { THREE, scenes: {}, splits: [], core, world, people, birds, animals, farm, props, piece: PIECE, voice: VOICE, format: FORMAT, W, H, wide: WIDE, scale: OUT };
 TD.split = (line, word, n = 1, key) => TD.splits.push({ line, word, n, key });
 window.TD = TD;
 await import('/piece/story.js');
@@ -207,6 +209,9 @@ function makeS(scene, shot) {
   S.crowd = (o = {}) => people.crowd(S, o, (oo) => new Actor(S, people.makePerson(oo), oo));
   S.bird = (kind = 'albatross', o = {}) => new Actor(S, birds.makeBird(kind, o), o);
   S.flock = (o = {}) => birds.flock(S, o);
+  // farm animals for 'what if' pieces: S.animal('sheep' | 'hen' | 'pig', { at, face, scale, wool, glasses, mud, spa })
+  S.animal = (kind = 'sheep', o = {}) => new Actor(S, animals.makeAnimal(kind, o), o);
+  for (const [k, f] of Object.entries(farm.API)) S[k] = (...a) => f(S, ...a);
   S.cam = makeCam(S);
   // overlays (2D)
   S.place = (text, o = {}) => { const a = T(o.at, 0.05), b = T(o.until, S.dur); S.pills.push({ icon: 'pin', ...o, text, t0: S.t0 + a, t1: S.t0 + b }); return S; };

@@ -2,9 +2,11 @@
 // OfflineAudioContext (no samples, seeded noise, deterministic). Mallet arpeggios, a round bass, a warm pad,
 // a soft shaker and a few sparkles, in major keys. Sections by line id in piece.json:
 //   "music": { "sections": [{ "at": "hook", "mood": "playful" }, { "at": "sad", "mood": "tender" }], "bpm": 100, "root": 60 }
-// Moods: playful, bright, tender, wonder, hush.
+// Moods: playful, bright, tender, wonder, hush, deadpan (dry 'documentary' walk for the fact), silly (bouncy oom-pah
+// for the punchline), spa (soft bells), silent (no music: a beat of dead air before a twist).
 // Effects (S.sfx(name, { at, gain, dur, pitch })): whoosh, swish, pop, tick, chime, sparkle, waves, wind, seabird, clack,
-// click, thud, boom, cheer, flap, splash, plane, riser, ding, shutter
+// click, thud, boom, cheer, flap, splash, plane, riser, ding, shutter, and for 'what if' pieces: scratch (record
+// scratch), boing, rimshot (ba-dum-tss), bleat, cluck, oink, squish, bubble, rain, poof, thunder, coin, chalk
 // Built on event-reel's audio.js engine (MIT, Haider Farooq); the score is new.
 import { RNG, clamp } from './core.js';
 
@@ -17,6 +19,10 @@ const PROGS = {
   tender: [[0, 4, 7, 11], [4, 7, 11, 14], [5, 9, 12, 16], [7, 11, 14, 17]],
   wonder: [[0, 4, 7, 14], [5, 9, 12, 19], [9, 12, 16, 23], [7, 11, 14, 21]],
   hush: [[0, 7, 12, 16], [5, 12, 16, 21]],
+  deadpan: [[0, 4, 7, 12], [2, 5, 9, 14], [4, 7, 11, 16], [5, 9, 12, 17]],
+  silly: [[0, 4, 7, 12], [7, 11, 14, 19], [0, 4, 7, 12], [5, 9, 12, 17]],
+  spa: [[0, 4, 7, 11], [5, 9, 12, 16]],
+  silent: [[0]],
 };
 const MOODS = {
   playful: { arp: 0.11, bass: 0.16, pad: 0.035, shaker: 0.035, kick: 0.12, snap: 0.05, bell: 0.0, steps: 8, bright: 3200 },
@@ -24,6 +30,10 @@ const MOODS = {
   tender: { arp: 0.085, bass: 0.13, pad: 0.06, shaker: 0.0, kick: 0.0, snap: 0.0, bell: 0.02, steps: 6, bright: 2200 },
   wonder: { arp: 0.08, bass: 0.12, pad: 0.07, shaker: 0.012, kick: 0.0, snap: 0.0, bell: 0.05, steps: 8, bright: 3600 },
   hush: { arp: 0.04, bass: 0.07, pad: 0.06, shaker: 0.0, kick: 0.0, snap: 0.0, bell: 0.02, steps: 4, bright: 1600 },
+  deadpan: { arp: 0.075, bass: 0.13, pad: 0.0, shaker: 0.0, kick: 0.0, snap: 0.035, bell: 0.0, steps: 4, bright: 2100 },
+  silly: { arp: 0.12, bass: 0.19, pad: 0.0, shaker: 0.03, kick: 0.15, snap: 0.07, bell: 0.0, steps: 8, bright: 3900 },
+  spa: { arp: 0.055, bass: 0.08, pad: 0.075, shaker: 0.0, kick: 0.0, snap: 0.0, bell: 0.045, steps: 6, bright: 2000 },
+  silent: { silent: true, arp: 0, bass: 0, pad: 0, shaker: 0, kick: 0, snap: 0, bell: 0, steps: 4, bright: 1000 },
 };
 
 export async function renderScore(duration, opts = {}, ctx = {}) {
@@ -57,7 +67,7 @@ export async function renderScore(duration, opts = {}, ctx = {}) {
   let barIndex = 0;
   for (let si = 0; si < secs.length; si++) {
     const S0 = Math.max(0, secs[si].t), S1 = si + 1 < secs.length ? secs[si + 1].t : duration + 0.5, M = MOODS[secs[si].mood] || MOODS.playful, prog = PROGS[secs[si].mood] || PROGS.playful;
-    if (S1 - S0 < 0.2) continue;
+    if (S1 - S0 < 0.2 || M.silent) continue;
     const xf = 0.5, sg = ac.createGain(); sg.connect(music);
     sg.gain.setValueAtTime(0.0001, S0); sg.gain.linearRampToValueAtTime(1, S0 + xf); sg.gain.setValueAtTime(1, Math.max(S0 + xf, S1 - 0.05)); sg.gain.linearRampToValueAtTime(0.0001, S1 + xf * 0.6);
     if (S1 > duration - fadeOut) { sg.gain.setValueAtTime(1, Math.max(S0 + xf, duration - fadeOut)); sg.gain.linearRampToValueAtTime(0.0001, duration + 0.2); }
@@ -106,6 +116,20 @@ export async function renderScore(duration, opts = {}, ctx = {}) {
       case 'splash': { const l = bp('lowpass', 3000, 0.6), g = ac.createGain(); l.frequency.setValueAtTime(4000, t); l.frequency.exponentialRampToValueAtTime(500, t + 0.9); env(g, t, 0.01, 0.5, 0.05, 1.0); l.connect(g); g.connect(out); noise(WHITE, t, 1.5, l); break; }
       case 'plane': { const d = D ?? 3, o2 = ac.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = 62; const l = bp('lowpass', 500, 0.8), g = ac.createGain(); env(g, t, 0.6, 0.18, d - 1.2, 0.6); const tr = ac.createOscillator(), tg = ac.createGain(); tr.frequency.value = 21; tg.gain.value = 0.06; tr.connect(tg); tg.connect(g.gain); tr.start(t); tr.stop(t + d + 1); o2.connect(l); l.connect(g); g.connect(out); o2.start(t); o2.stop(t + d + 0.5); break; }
       case 'riser': { const d = D ?? 1.6, f = bp('bandpass', 300, 2.5); f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(5000, t + d); const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + d); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.05); f.connect(g); g.connect(out); noise(WHITE, t, d + 0.1, f); break; }
+      // ---- 'what if' comedy and farm effects ----
+      case 'scratch': { for (const [dt, up] of [[0, 1], [0.13, 0]]) { const tt = t + dt, f = bp('bandpass', 800, 3.2), g = ac.createGain(); f.frequency.setValueAtTime(up ? 450 : 2600, tt); f.frequency.exponentialRampToValueAtTime(up ? 2600 : 360, tt + 0.11); env(g, tt, 0.005, 0.9, 0.06, 0.05); f.connect(g); g.connect(out); noise(WHITE, tt, 0.2, f); const o2 = ac.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(up ? 150 : 520, tt); o2.frequency.exponentialRampToValueAtTime(up ? 520 : 110, tt + 0.11); const g2 = ac.createGain(); env(g2, tt, 0.005, 0.14, 0.05, 0.05); const l2 = bp('lowpass', 1800, 0.7); o2.connect(l2); l2.connect(g2); g2.connect(out); o2.start(tt); o2.stop(tt + 0.25); } break; }
+      case 'boing': { const d = D ?? 0.75, o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(105 * pitch, t); o2.frequency.exponentialRampToValueAtTime(320 * pitch, t + 0.1); o2.frequency.exponentialRampToValueAtTime(250 * pitch, t + d); const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 15; lg.gain.setValueAtTime(70 * pitch, t); lg.gain.exponentialRampToValueAtTime(2, t + d); l.connect(lg); lg.connect(o2.frequency); const g = ac.createGain(); env(g, t, 0.005, 0.42, 0.04, d); o2.connect(g); g.connect(out); o2.start(t); o2.stop(t + d + 0.2); l.start(t); l.stop(t + d + 0.2); break; }
+      case 'rimshot': { const tom = (tt, f0, a) => { const o2 = ac.createOscillator(); o2.frequency.setValueAtTime(f0, tt); o2.frequency.exponentialRampToValueAtTime(f0 * 0.62, tt + 0.15); const g = ac.createGain(); env(g, tt, 0.002, a, 0.01, 0.24); o2.connect(g); g.connect(out); o2.start(tt); o2.stop(tt + 0.45); const h = bp('bandpass', 1700, 0.9), ng = ac.createGain(); env(ng, tt, 0.001, a * 0.55, 0.005, 0.07); h.connect(ng); ng.connect(out); noise(WHITE, tt, 0.1, h); }; tom(t, 200, 0.5); tom(t + 0.15, 150, 0.5); const tc = t + 0.38, h = bp('highpass', 5200, 0.6), g = ac.createGain(); env(g, tc, 0.002, 0.32, 0.03, 1.2); h.connect(g); g.connect(out); noise(WHITE, tc, 1.5, h); const h2 = bp('bandpass', 2500, 1), g2 = ac.createGain(); env(g2, tc, 0.001, 0.5, 0.004, 0.09); h2.connect(g2); g2.connect(out); noise(WHITE, tc, 0.15, h2); break; }
+      case 'bleat': { const d = D ?? 0.8, f0 = 290 * pitch, o2 = ac.createOscillator(); o2.type = 'sawtooth'; o2.frequency.setValueAtTime(f0 * 0.9, t); o2.frequency.linearRampToValueAtTime(f0, t + 0.12); o2.frequency.linearRampToValueAtTime(f0 * 0.86, t + d); const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 7.5; lg.gain.value = f0 * 0.07; l.connect(lg); lg.connect(o2.frequency); const tg = ac.createGain(); tg.gain.value = 0.7; const lt = ac.createGain(); lt.gain.value = 0.3; l.connect(lt); lt.connect(tg.gain); for (const [fc, q, a] of [[720, 3, 1.4], [1200, 4, 0.9], [2600, 5, 0.35]]) { const f = bp('bandpass', fc, q), fg = ac.createGain(); fg.gain.value = a; o2.connect(f); f.connect(fg); fg.connect(tg); } const g = ac.createGain(); env(g, t, 0.05, 0.55, Math.max(0.05, d - 0.3), 0.22); tg.connect(g); g.connect(out); o2.start(t); o2.stop(t + d + 0.4); l.start(t); l.stop(t + d + 0.4); break; }
+      case 'cluck': { const n = o.n ?? 3; for (let k = 0; k <= n; k++) { const last = k === n, tt = t + k * 0.14 + (last ? 0.06 : 0), dd = last ? 0.26 : 0.07, o2 = ac.createOscillator(); o2.type = 'sawtooth'; const f0 = (last ? 420 : 380) * pitch; o2.frequency.setValueAtTime(f0, tt); if (last) { o2.frequency.linearRampToValueAtTime(f0 * 1.6, tt + 0.08); o2.frequency.linearRampToValueAtTime(f0 * 1.2, tt + dd); } else o2.frequency.exponentialRampToValueAtTime(f0 * 0.7, tt + dd); const f = bp('bandpass', 1300, 2.2), g = ac.createGain(); env(g, tt, 0.006, last ? 0.5 : 0.42, dd * 0.4, dd * 0.6); o2.connect(f); f.connect(g); g.connect(out); o2.start(tt); o2.stop(tt + dd + 0.15); } break; }
+      case 'oink': { for (let k = 0; k < (o.n ?? 2); k++) { const tt = t + k * 0.3, o2 = ac.createOscillator(); o2.type = 'sawtooth'; const f0 = 150 * pitch; o2.frequency.setValueAtTime(f0, tt); o2.frequency.linearRampToValueAtTime(f0 * 1.35, tt + 0.07); o2.frequency.linearRampToValueAtTime(f0 * 0.95, tt + 0.2); const g = ac.createGain(); env(g, tt, 0.01, 0.75, 0.08, 0.1); for (const [fc, q] of [[600, 3], [1500, 4]]) { const f = bp('bandpass', fc, q); o2.connect(f); f.connect(g); } g.connect(out); o2.start(tt); o2.stop(tt + 0.35); const l = bp('lowpass', 500, 0.7), ng = ac.createGain(); env(ng, tt, 0.01, 0.25, 0.05, 0.1); l.connect(ng); ng.connect(out); noise(BROWN, tt, 0.25, l); } break; }
+      case 'squish': { const l = bp('lowpass', 1400, 1.2), g = ac.createGain(); l.frequency.setValueAtTime(1500, t); l.frequency.exponentialRampToValueAtTime(220, t + 0.35); env(g, t, 0.01, 0.6, 0.08, 0.3); l.connect(g); g.connect(out); noise(BROWN, t, 0.6, l); for (let k = 0; k < 3; k++) { const tt = t + 0.12 + k * 0.09, o2 = ac.createOscillator(); o2.frequency.setValueAtTime(260 + k * 70, tt); o2.frequency.exponentialRampToValueAtTime(700 + k * 120, tt + 0.06); const g2 = ac.createGain(); env(g2, tt, 0.003, 0.18, 0.01, 0.05); o2.connect(g2); g2.connect(out); o2.start(tt); o2.stop(tt + 0.12); } break; }
+      case 'bubble': { for (let k = 0; k < (o.n ?? 3); k++) { const tt = t + k * 0.11, o2 = ac.createOscillator(), f0 = (300 + ((k * 37) % 90)) * pitch; o2.frequency.setValueAtTime(f0, tt); o2.frequency.exponentialRampToValueAtTime(f0 * 2.6, tt + 0.07); const g = ac.createGain(); env(g, tt, 0.003, 0.25, 0.01, 0.06); o2.connect(g); g.connect(out); o2.start(tt); o2.stop(tt + 0.12); } break; }
+      case 'rain': { const d = D ?? 3, h = bp('bandpass', 5200, 0.5), g = ac.createGain(); env(g, t, 0.4, 0.22, Math.max(0.1, d - 0.8), 0.4); h.connect(g); g.connect(out); noise(WHITE, t, d + 0.5, h); const N2 = RNG('rain', t); for (let tt = t + 0.05; tt < t + d; tt += 0.03 + N2.f() * 0.06) { const o2 = ac.createOscillator(), f0 = 900 + N2.f() * 1800; o2.frequency.setValueAtTime(f0, tt); o2.frequency.exponentialRampToValueAtTime(f0 * 1.6, tt + 0.02); const g2 = ac.createGain(); env(g2, tt, 0.001, 0.05 + N2.f() * 0.05, 0.002, 0.03); o2.connect(g2); g2.connect(out); o2.start(tt); o2.stop(tt + 0.06); } break; }
+      case 'poof': { const l = bp('lowpass', 1800, 0.8), g = ac.createGain(); l.frequency.setValueAtTime(2200, t); l.frequency.exponentialRampToValueAtTime(300, t + 0.45); env(g, t, 0.01, 0.55, 0.03, 0.45); l.connect(g); g.connect(out); noise(WHITE, t, 0.7, l); break; }
+      case 'thunder': { const l = bp('lowpass', 260, 0.7), g = ac.createGain(); env(g, t + 0.05, 0.12, 0.7, 0.2, 1.3); l.connect(g); g.connect(out); noise(BROWN, t, 2.2, l); const h = bp('bandpass', 1400, 0.6), g2 = ac.createGain(); env(g2, t, 0.003, 0.3, 0.02, 0.25); h.connect(g2); g2.connect(out); noise(WHITE, t, 0.4, h); break; }
+      case 'coin': { for (let k = 0; k < (o.n ?? 2); k++) { const tt = t + k * 0.085; for (const [mul, a] of [[1, 1], [2.4, 0.5], [3.9, 0.25]]) { const o2 = ac.createOscillator(); o2.type = 'square'; o2.frequency.value = 1900 * pitch * mul * (k ? 1.335 : 1); const f = bp('highpass', 1200, 0.7), g = ac.createGain(); env(g, tt, 0.002, 0.05 * a, 0.01, 0.35); o2.connect(f); f.connect(g); g.connect(out); o2.start(tt); o2.stop(tt + 0.5); } } break; }
+      case 'chalk': { const d = D ?? 1.2, N2 = RNG('chalk', t); for (let tt = t; tt < t + d; tt += 0.07 + N2.f() * 0.09) { const h = bp('bandpass', 3200 + N2.f() * 2200, 3), g = ac.createGain(); const dd = 0.03 + N2.f() * 0.07; env(g, tt, 0.004, 0.32, dd, 0.03); h.connect(g); g.connect(out); noise(WHITE, tt, dd + 0.08, h); } break; }
       default: console.warn('sfx: unknown', name);
     }
   }

@@ -1,0 +1,32 @@
+{
+ "lead": 0.3,
+ "tail": 1.5,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "If a sheep never got a haircut, how big could it get?",
+   "after": 0.35,
+   "file": "hook.wav"
+  },
+  {
+   "id": "fact",
+   "text": "You see, most sheep don't shed. Their fleece just keeps growing.",
+   "after": 0.3,
+   "file": "fact.wav"
+  },
+  {
+   "id": "chris",
+   "text": "In 2015, a runaway sheep named Chris was found carrying 41 kilos of it.",
+   "say": "In twenty fifteen, a runaway sheep named Chris was found carrying forty-one kilos of it.",
+   "after": 0.45,
+   "file": "chris.wav",
+   "speed": 1.12
+  },
+  {
+   "id": "twist",
+   "text": "So if you never shear a sheep, it eventually becomes a cloud.",
+   "after": 0.1,
+   "file": "twist.wav"
+  }
+ ]
+}

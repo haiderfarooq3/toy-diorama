@@ -90,6 +90,7 @@ export function makeOverlay(W, H, PIECE) {
     x.strokeStyle = bg; x.fillStyle = bg; x.lineCap = 'round'; x.lineWidth = r * 0.24;
     if (kind === 'clock') { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, cy - r * 0.55); x.moveTo(cx, cy); x.lineTo(cx + r * 0.42, cy + r * 0.12); x.stroke(); }
     else if (kind === 'pin') { x.beginPath(); x.arc(cx, cy - r * 0.12, r * 0.42, Math.PI, 0); x.lineTo(cx, cy + r * 0.6); x.closePath(); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx, cy - r * 0.12, r * 0.16, 0, Math.PI * 2); x.fill(); }
+    else if (kind === 'q' || kind === 'i' || kind === '!') { x.font = F(800, r * (kind === 'q' ? 1.3 : 1.25)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(kind === 'q' ? '?' : kind, cx, cy + r * 0.08); }
     else if (kind === 'star') { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr2 = i % 2 ? r * 0.28 : r * 0.62; x.lineTo(cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2); } x.closePath(); x.fill(); }
   }
   function drawPill(x, p, t, idx) {
