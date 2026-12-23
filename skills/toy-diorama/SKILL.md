@@ -1,6 +1,6 @@
 ---
 name: "toy-diorama"
-description: "Make a narrated true-story Short in a crisp toon-shaded 3D toy diorama look: a small outlined toy world (islands, villages, buildings, trees, round big-headed people with drawn faces, birds), pastel skies, soft depth of field, gentle bloom, a place/date pill at the top, label pills over people and things, chart cards with bars that grow, counters and word-by-word captions. Supersampled three.js renderer with G-buffer outlines, voiced with Kokoro, timed with whisper.cpp, rendered 9:16 and 16:9 (plus a 2160x3840 master) with ffmpeg. Free and local, no paid APIs or keys. Also a what-if mode for funny 15-30 s fact Shorts: a 'what if' question over a cute 3D farm scene, a deadpan 3D infographic with a real, sourced fact, then an absurd but harmless twist (farm animals, cutaway fill-up infographics, comedy sound effects). Use when the user wants a cute 3D story video, a heartwarming or surprising true story told with toy-like characters, a 'crisp 3D' Short, a funny plot-twist or 'what if' fact Short, or this toy diorama style."
+description: "Make a narrated true-story Short in a crisp toon-shaded 3D toy diorama look: a small outlined toy world (islands, villages, buildings, trees, round big-headed people with drawn faces, birds), pastel skies, soft depth of field, gentle bloom, a place/date pill at the top, label pills over people and things, chart cards with bars that grow, counters and word-by-word captions. Supersampled three.js renderer with G-buffer outlines, voiced with Phonon or Kokoro, timed with whisper.cpp, rendered 9:16 and 16:9 (plus a 2160x3840 master) with ffmpeg. Free and local, no paid APIs or keys. Also a what-if mode for funny 15-30 s fact Shorts: a 'what if' question over a cute 3D farm scene, a deadpan 3D infographic with a real, sourced fact, then an absurd but harmless twist (farm animals, cutaway fill-up infographics, comedy sound effects). Use when the user wants a cute 3D story video, a heartwarming or surprising true story told with toy-like characters, a 'crisp 3D' Short, a funny plot-twist or 'what if' fact Short, or this toy diorama style."
 argument-hint: "[story] [9:16 | 16:9 | 4k]"
 ---
 
@@ -11,13 +11,13 @@ You make 45-90 s videos that tell one true story in a little toy world. Every sh
 Everything runs through `bin/toy-diorama.mjs` in this skill folder. Call it `TD="node <this skill dir>/bin/toy-diorama.mjs"`. Pieces live in the user's project, e.g. `<project>/pieces/<name>/`. Read `references/breakdown.md` once (the look and the grammar) and `examples/wisdom/story.js` before writing a story.
 
 ## 0. Setup check
-`$TD doctor` checks Node, ffmpeg, Playwright + Chromium, three.js, the bundled font, whisper-cli + model, Kokoro, and which GPU WebGL gets (float render targets are required). On Windows it asks Chromium for the high-performance GPU, so a laptop with a discrete card renders on it; `--igpu` keeps the default one. Set `KOKORO_PY` to a Python that has `kokoro-onnx` and `soundfile` if `python` on PATH doesn't.
+`$TD doctor` checks Node, ffmpeg, Playwright + Chromium, three.js, the bundled font, whisper-cli + model, the narrator, and which GPU WebGL gets (float render targets are required). On Windows it asks Chromium for the high-performance GPU, so a laptop with a discrete card renders on it; `--igpu` keeps the default one. No Phonon yet? `$TD voice --setup` installs it once (free, Python 3.9 or newer). The older Kokoro voices are optional: set `KOKORO_PY` to a Python that has `kokoro-onnx` and `soundfile` if `python` on PATH doesn't.
 
 ## 1. Story and facts
 - `$TD new <project>/pieces/<name>` copies the starter (`--from wisdom` copies the full example).
 - Pick a true story with people (or animals) and at least one number worth a chart. Check every claim against a primary source (the agency, museum, archive or person's own record) plus two reliable sources. Keep `facts.md` next to the piece: one row per script claim with its three sources. When sources disagree, say less ("over 50", "about 75") or cut the claim. Check whether the story moved on recently.
 - Hook first (the surprising fact and a year), then place, the moment it started, the turn, a number on a chart, what happened later, today, and a short warm last line. 45-90 s is 150-250 words.
-- Write digits in `text` (they show in captions, pills and counters) and the spoken form in `say`. Reword `say` if Kokoro mispronounces a name.
+- Write digits in `text` (they show in captions, pills and counters) and the spoken form in `say`. Reword `say` if the narrator mispronounces a name.
 - `voice/script.json`: `{ "lead": 0.35, "tail": 1.6, "lines": [{ "id": "hook", "text": "...", "say": "...", "after": 0.3, "speed": 1.0 }] }`. A line id can't be `voice`.
 
 ## 1b. What-if mode (funny plot-twist fact Shorts)
@@ -27,7 +27,10 @@ Four lines, 15-30 s: a question over a cute scene, a real fact told deadpan on a
 - `split()` the twist line before the punchline and `S.cut()` to the gag shot.
 
 ## 2. Voice and timing
-`$TD voice <piece> [--voice am_michael] [--speed 1.15]`: one Kokoro take per line, joined, then whisper.cpp times every word line by line. Aim for 95%+ words heard. Re-voice a line that reads faster than about 3.5 words a second at `"speed": 1.0` with `--only id1,id2`.
+`$TD voice <piece> [--voice Juniper] [--speed 1.1]`: one take per line, joined, then whisper.cpp times every word line by line. Aim for 95%+ words heard. Re-voice a line that reads faster than about 3.5 words a second at `"speed": 1.0` with `--only id1,id2`.
+- **The narrator** is Phonon, a small voice model that runs on the CPU and reads English only. The default here is `Juniper` at speed 1.1: warm, for small true stories. Others: `Miles` (drops low and comes back up: stories, twists, how things work), `Preston` (low, steady, clear: facts, numbers, news, documentary), `Sterling` (a showman: old newsreels, ads), `Micah` (bright and quick: light, funny videos). Pick one with `--voice`, or put `"voice": "Preston"` at the top of script.json; a line can have its own `"voice"` and `"speed"`.
+- **One line again:** `--only id1` keeps the voice of the lines around it, and `--seed 2` gives another reading. Put `"seed": 2` on that line in script.json to keep that reading when the whole script is read again.
+- **Kokoro** still reads when a script or `--voice` names a Kokoro voice (`am_michael`, `af_heart`, `bm_george` ...), with `--engine kokoro`, when a line isn't in English (Kokoro then reads it with English sounds), and when Phonon isn't installed.
 
 ## 3. Scenes
 Write `story.js` in the piece folder: `scenes.<line id> = (S) => { ... }`. Cut again inside a line with `split(lineId, word, n, newKey)`. Every shot needs a look, a subject that moves, a camera that moves, and a pill, label, chart or counter when the line has a place, a year, a name or a number.

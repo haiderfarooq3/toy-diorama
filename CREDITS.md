@@ -19,7 +19,8 @@ Every asset this skill ships or downloads, with its licence.
 |-|-|-|
 | three.js 0.171 (npm `three`), including `UnrealBloomPass`, `FullScreenQuad`, `RoundedBoxGeometry` from its examples | MIT | 3D rendering, bloom |
 | Playwright 1.58 (npm `playwright`) | Apache-2.0 | headless Chromium for rendering |
-| Kokoro (kokoro-onnx, installed separately) | MIT (code), Apache-2.0 (model weights) | voice |
+| Phonon: phonon-31m-en and its voices by Gradium, https://huggingface.co/gradium/phonon-31m-en (installed separately) | Apache-2.0 (model and voices), MIT or Apache-2.0 (the ptts package, https://github.com/gradium-ai/xn-ptts) | voice (only this English 31m model; Gradium's other sizes are CC BY-NC) |
+| Kokoro (kokoro-onnx, installed separately) | MIT (code), Apache-2.0 (model weights) | the older voices, optional |
 | whisper.cpp (installed separately) | MIT | word timing |
 | ffmpeg (installed separately) | LGPL/GPL | audio mix and video encode |
 | `tools/voice.mjs`, `tools/align.mjs`, `tools/kokoro_lines.py`, `tools/server.mjs` | MIT | vendored from event-reel / paper-reel (Haider Farooq); `voice.mjs` was adapted from the animate skill by cth9191 (MIT) |

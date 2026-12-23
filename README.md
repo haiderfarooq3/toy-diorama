@@ -2,7 +2,7 @@
 
 Give it a true story and it makes a narrated Short in a crisp toy-world look: a small 3D diorama with dark outlines on everything, round big-headed people with drawn faces, birds, pastel skies, a soft blurred background, a gentle glow, a place and date pill at the top, label pills over people and things, a chart card with bars that grow, and captions that pop in word by word.
 
-It's a free Claude Code skill. No paid APIs, no API keys, no stock footage, no AI image models. Everything runs on your own computer: three.js builds and renders the scenes in headless Chromium, Kokoro speaks the script, whisper.cpp times every word, and ffmpeg makes the MP4.
+It's a free Claude Code skill. No paid APIs, no API keys, no stock footage, no AI image models. Everything runs on your own computer: three.js builds and renders the scenes in headless Chromium, Phonon (a small voice model) speaks the script, whisper.cpp times every word, and ffmpeg makes the MP4.
 
 ![frames from the example](docs/strip.jpg)
 
@@ -42,14 +42,14 @@ git clone https://github.com/haiderfarooq3/toy-diorama ~/.claude/skills/toy-dior
 cd ~/.claude/skills/toy-diorama
 npm install
 npx playwright install chromium
-pip install kokoro-onnx soundfile
+node bin/toy-diorama.mjs voice --setup
 ```
 
-Then get the model files:
+The last line installs the narrator, Phonon, once (free, about 100 MB with its model; it needs Python 3.9 or newer). Then get:
 
-- Kokoro: `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases) into `~/.cache/kokoro/models/` and `~/.cache/kokoro/voices/` (or set `KOKORO_DIR`)
 - whisper.cpp: `whisper-cli` on your PATH (or `WHISPER_CLI`) and `ggml-base.en.bin` in `~/.cache/whisper/` (or `WHISPER_MODEL`)
 - ffmpeg on your PATH
+- Optional, for the older Kokoro voices and lines that aren't in English: `pip install kokoro-onnx soundfile`, and `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases) into `~/.cache/kokoro/models/` and `~/.cache/kokoro/voices/` (or set `KOKORO_DIR`)
 
 Check it all with:
 
@@ -64,7 +64,7 @@ In Claude Code, ask for it: "make a toy-diorama Short about the first woman to s
 ```
 TD="node ~/.claude/skills/toy-diorama/bin/toy-diorama.mjs"
 $TD new pieces/wisdom --from wisdom           # the full example (or leave out --from for a 3-shot starter)
-$TD voice pieces/wisdom                       # Kokoro voice + whisper.cpp word times
+$TD voice pieces/wisdom                       # Phonon voice + whisper.cpp word times
 $TD still pieces/wisdom mid sheet.png --thumb 0.22 --cols 8
 $TD compare pieces/wisdom ref.mp4 10,20 4,12 cmp.png   # your frames next to a reference video
 $TD check pieces/wisdom
@@ -107,10 +107,22 @@ Funny 15-30 s fact Shorts in four lines: a "what if" question over a cute farm s
 
 Start from `examples/whatif-sheep/` (`node bin/toy-diorama.mjs new pieces/my-what-if --from whatif-sheep`) and read `references/what-if.md` for the beats and rules.
 
+## The voice
+
+The narrator is [Phonon](https://huggingface.co/gradium/phonon-31m-en), a small open voice model that runs on your own CPU. It reads English only. The model and its voices are Apache 2.0, so you can use them in paid work too.
+
+- `Miles`: drops low and comes back up. For stories, twists, how things work
+- `Preston`: low, steady, clear. For facts, numbers, news, documentary
+- `Juniper` (the default here): a warm woman's voice. For gentle and personal stories
+- `Sterling`: a showman. For old newsreels, ads
+- `Micah`: bright and quick. For light, funny videos
+
+Pick one with `--voice Preston`, or put `"voice": "Preston"` at the top of `voice/script.json`. The older Kokoro voices still work: name one (`--voice am_michael`) or add `--engine kokoro`. A script that already names a Kokoro voice keeps it. A line that isn't in English goes to Kokoro too, which reads it with English sounds.
+
 ## Tested on
 
 - Windows 11 laptop with an Intel Iris Xe and a GeForce GTX 1650, Node 26. The renderer asks Chromium for the high-performance GPU, so it runs on the GTX 1650: about 60 ms a frame for 1080x1920 rendered at 2x with 3 workers, so the 83 s example renders in about 3 minutes including the encode. The 2160x3840 master takes about 3.5 minutes of frames and a 6 minute encode (about 1.5 GB of RAM). `--igpu` keeps Chromium on the integrated GPU (slower, still correct).
-- On Windows, if `python` doesn't have kokoro-onnx, point `KOKORO_PY` at one that does. Run the commands from PowerShell; Git Bash is not needed.
+- For the Kokoro voices on Windows: if `python` doesn't have kokoro-onnx, point `KOKORO_PY` at one that does. Run the commands from PowerShell; Git Bash is not needed.
 - The outline pass needs WebGL2 float render targets. `doctor` tells you which GPU you got and whether it has them.
 - macOS and Linux should work the same way (Metal or Vulkan through ANGLE), but they have not been tested yet.
 
