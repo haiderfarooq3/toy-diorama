@@ -137,4 +137,4 @@ Pick one with `--voice Preston`, or put `"voice": "Preston"` at the top of `voic
 
 MIT. See [CREDITS.md](CREDITS.md) for the font and open source pieces it uses.
 
-Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=toy-diorama#start).
+Want one made for your product or channel instead? [Pick a style and say what it's for](https://haiderfarooq.dev/content?style=toy-diorama#start). Or ask for [a style of your own](https://haiderfarooq.dev/content?style=own#start), as finished videos or as a skill like this one.
